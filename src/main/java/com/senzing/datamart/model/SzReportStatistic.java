@@ -233,7 +233,7 @@ public enum SzReportStatistic
             }
             String prin = this.principle == null ? "" : this.principle.trim();
             if (this.matchKey == null) return this.statistic + ":" + prin;
-            String mkey = this.matchKey == null ? "" : this.matchKey.trim();
+            String mkey = this.matchKey.trim();
             return this.statistic + ":" + prin + ":" + mkey;
         }
 
