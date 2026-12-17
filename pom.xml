@@ -185,7 +185,7 @@
     <dependency>
       <groupId>io.zonky.test.postgres</groupId>
       <artifactId>embedded-postgres-binaries-linux-arm64v8</artifactId>
-      <version>14.24.0</version>
+      <version>14.25.0</version>
       <scope>test</scope>
     </dependency>
   </dependencies>
