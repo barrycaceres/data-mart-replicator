@@ -1,4 +1,14 @@
-name: Dependabot approve and merge
+name: Dependabot auto merge
+
+# Replaces the shared senzing-factory workflow, which needs a code owner
+# token to approve pull requests -- a Senzing-held credential this
+# repository no longer has. Approval is not what gates a merge here; the
+# required status checks are. So this workflow only enables auto merge,
+# which the built-in GITHUB_TOKEN can do, and no long-lived token is
+# needed at all. If a review is ever required, auto merge simply waits
+# for it rather than bypassing it.
+#
+# Major updates are deliberately never auto-merged.
 
 on:
   pull_request:
@@ -7,10 +17,42 @@ on:
 permissions: {}
 
 jobs:
-  dependabot-approve-and-merge:
+  auto-merge:
+    if: ${{ github.event.pull_request.user.login == 'dependabot[bot]' }}
     permissions:
       contents: write
       pull-requests: write
-    secrets:
-      CODEOWNER_PR_RW_TOKEN: ${{ secrets.SENZING_GITHUB_CODEOWNER_PR_RW_TOKEN }}
-    uses: senzing-factory/build-resources/.github/workflows/dependabot-approve-and-merge.yaml@v4
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: dependabot metadata
+        id: metadata
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      # --auto queues the merge behind the required status checks rather
+      # than merging immediately, so a failing build still blocks it.
+      - name: enable auto merge for patch and minor updates
+        if: >-
+          ${{ steps.metadata.outputs.update-type ==
+          'version-update:semver-patch' ||
+          steps.metadata.outputs.update-type ==
+          'version-update:semver-minor' }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          UPDATE_TYPE: ${{ steps.metadata.outputs.update-type }}
+        run: |
+          echo "[INFO] Enabling auto merge for ${UPDATE_TYPE}"
+          gh pr merge --auto --squash "$PR_URL"
+
+      - name: report major updates left for manual handling
+        if: >-
+          ${{ steps.metadata.outputs.update-type ==
+          'version-update:semver-major' }}
+        env:
+          UPDATE_TYPE: ${{ steps.metadata.outputs.update-type }}
+        run: |
+          echo "[INFO] ${UPDATE_TYPE} is never auto-merged."
+          echo "[INFO] Handle this pull request manually."
