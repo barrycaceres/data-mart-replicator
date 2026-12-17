@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  SpotBugs exclusions.
+
+  Only findings that are correct about the code but wrong about the risk
+  belong here. A finding that describes a real defect gets fixed instead.
+  Each entry records why the risk does not apply, so a later reader can
+  re-evaluate it rather than inherit it.
+-->
+<FindBugsFilter
+    xmlns="https://github.com/spotbugs/filter/3.0.0"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="https://github.com/spotbugs/filter/3.0.0 https://raw.githubusercontent.com/spotbugs/spotbugs/3.1.0/spotbugs/etc/findbugsfilter.xsd">
+
+  <!--
+    "rs = close(rs)" is this project's idiom for releasing a JDBC
+    resource: close it and null the reference in one step, so the
+    variable never names a closed object. SpotBugs is right that this
+    particular store is never read again, and wrong that it is pointless.
+
+    Writing a bare "close(rs)" would be correct only for as long as
+    nothing is added below it. The moment a finally block or a second
+    query is introduced, a non-null reference to a closed ResultSet is
+    exactly the kind of double-close the idiom exists to prevent, and
+    the omission would be invisible at the point where the mistake is
+    made. The assignment costs nothing and keeps the variable honest.
+
+    The same idiom appears twelve times in this class and SpotBugs
+    accepts eleven of them, because "ps" is declared outside the try and
+    closed again in the finally, so nulling it there is observably
+    load-bearing. Only "rs" in this one method is scoped tightly enough
+    for the store to be provably dead today.
+  -->
+  <Match>
+    <Class name="com.senzing.datamart.handlers.RefreshEntityHandler"/>
+    <Method name="orphanRemovedRecords"/>
+    <Bug pattern="DLS_DEAD_LOCAL_STORE"/>
+  </Match>
+
+</FindBugsFilter>

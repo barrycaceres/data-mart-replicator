@@ -554,6 +554,7 @@
             <version>4.10.5.0</version>
             <configuration>
               <failThreshold>High</failThreshold>
+              <excludeFilterFile>spotbugs-exclude.xml</excludeFilterFile>
               <plugins>
                 <plugin>
                   <groupId>com.h3xstream.findsecbugs</groupId>

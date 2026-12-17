@@ -686,7 +686,7 @@ public class RefreshEntityHandler extends AbstractTaskHandler
                 entityDelta.orphanedRecord(record);
             }
 
-            close(rs);
+            rs = close(rs);
             ps = close(ps);
 
             if (orphanedCount != expectedCount) {
