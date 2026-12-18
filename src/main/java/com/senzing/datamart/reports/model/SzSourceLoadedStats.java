@@ -1,12 +1,11 @@
 package com.senzing.datamart.reports.model;
 
-import java.io.Serializable;
 import java.util.Objects;
 
 /**
  * Describes the count statistics for a specific data source.
  */
-public class SzSourceLoadedStats implements Serializable
+public class SzSourceLoadedStats
 {
     /**
      * The data source code.

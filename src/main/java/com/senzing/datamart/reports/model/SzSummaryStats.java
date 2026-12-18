@@ -1,6 +1,5 @@
 package com.senzing.datamart.reports.model;
 
-import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -11,7 +10,7 @@ import java.util.TreeMap;
 /**
  * Describes the source summary and all cross-summaries with that data source.
  */
-public class SzSummaryStats implements Serializable
+public class SzSummaryStats
 {
     /**
      * The {@link SortedMap} of {@link String} "versus" data source code keys to

@@ -2,7 +2,6 @@ package com.senzing.listener.service.model;
 
 import com.senzing.util.JsonUtilities;
 import javax.json.*;
-import java.io.Serializable;
 import java.util.*;
 
 /**
@@ -10,7 +9,7 @@ import java.util.*;
  * array inside an element of the <code>INTERESTING_ENTITIES</code> array of an
  * INFO message.
  */
-public class SzInfoMessage implements Serializable
+public class SzInfoMessage
 {
     /**
      * The JSON property key for serializing and deserializing the {@linkplain

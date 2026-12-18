@@ -1,13 +1,12 @@
 package com.senzing.datamart.reports.model;
 
-import java.io.Serializable;
 import java.util.Objects;
 
 /**
  * Provides a key for uniquely identifying relationships and preventing
  * duplication.
  */
-public class SzRelationKey implements Comparable<SzRelationKey>, Serializable
+public class SzRelationKey implements Comparable<SzRelationKey>
 {
     /**
      * The first entity ID.

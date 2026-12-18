@@ -1,6 +1,5 @@
 package com.senzing.datamart.reports.model;
 
-import java.io.Serializable;
 import java.util.Objects;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import static com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL;
@@ -12,7 +11,7 @@ import static com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL;
  * The statistics are optionally associated with a specific match key or
  * principle.
  */
-public class SzRelationCounts implements Serializable
+public class SzRelationCounts
 {
     /**
      * The optional match key associated with the statistics. This may be

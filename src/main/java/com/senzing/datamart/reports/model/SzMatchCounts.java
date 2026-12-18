@@ -1,7 +1,6 @@
 package com.senzing.datamart.reports.model;
 
 import static com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL;
-import java.io.Serializable;
 import java.util.Objects;
 import com.fasterxml.jackson.annotation.JsonInclude;
 
@@ -9,7 +8,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
  * Describes the entity and record counts for matches between records from the
  * primary data source to at least one record from the "versus" data source.
  */
-public class SzMatchCounts implements Serializable
+public class SzMatchCounts
 {
     /**
      * The optional match key associated with the statistics. This may be

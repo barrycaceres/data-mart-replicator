@@ -4,14 +4,13 @@ import com.senzing.util.JsonUtilities;
 import javax.json.Json;
 import javax.json.JsonObject;
 import javax.json.JsonObjectBuilder;
-import java.io.Serializable;
 import java.util.Objects;
 
 /**
  * Simple class to represent an element from the <code>NOTICES</code> array in
  * an INFO message.
  */
-public class SzNotice implements Serializable
+public class SzNotice
 {
     /**
      * The JSON property key for serializing and deserializing the {@linkplain

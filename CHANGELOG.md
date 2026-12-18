@@ -14,16 +14,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   so it analyses compiled classes. Bound to `validate` it ran before
   compilation and reported nothing, which is why the findings below had
   never surfaced. `failThreshold` is set to `High`.
-- **`SzEntitiesPage`, `SzRelationsPage`, `SzReportEntity` and
-  `SzReportRelation` no longer declare `java.io.Serializable`.** They
-  could never be Java-serialized once populated: `SzReportEntity` holds a
-  map keyed by `com.senzing.sdk.SzRecordKey`, which is a Java record in
-  the Senzing SDK that does not implement `Serializable`, and the other
-  three reach it transitively. Serializing a populated instance threw
-  `NotSerializableException`; only an empty one ever succeeded. Nothing in
-  this project uses Java serialization -- these models are serialized as
-  JSON by Jackson -- so use the JSON representation. The remaining 24
-  model classes are unaffected and still declare `Serializable`.
+- **No class declares `java.io.Serializable` any more.** All 28 that did
+  have had it removed.
+
+  Four of them could never have honoured it. `SzReportEntity` holds a map
+  keyed by `com.senzing.sdk.SzRecordKey`, a Java record in the Senzing SDK
+  that does not implement `Serializable`, and `SzEntitiesPage`,
+  `SzRelationsPage` and `SzReportRelation` reach it transitively.
+  Serializing a populated instance of any of them threw
+  `NotSerializableException`; only an empty one ever succeeded.
+
+  The other 24 were serializable in principle, but nothing ever used it.
+  This project performs no Java serialization at all -- there is no
+  `ObjectInputStream` or `ObjectOutputStream` anywhere, and the only
+  `readObject`/`writeObject` calls are `javax.json`. These models are
+  serialized as JSON by Jackson, which does not require
+  `java.io.Serializable`. Use the JSON representation.
+
+  Removing it everywhere rather than only where it was broken keeps the
+  package consistent and matches the rest of the codebase:
+  `senzing-commons-java`, `sz-sdk-java-auto`, `sz-sdk-java-grpc` and the
+  Senzing SDK itself declare no `Serializable` classes between them.
+
+  Exception classes are unaffected -- they inherit `Serializable` from
+  `Throwable` and keep their `serialVersionUID`.
+
 - Fixed two dead local stores and one redundant null check reported by
   SpotBugs at `High`: an unused `abortedCount` local shadowing the field
   in `TaskGroup.checkCompletion()`, and a null check in

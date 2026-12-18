@@ -1,6 +1,5 @@
 package com.senzing.datamart.reports.model;
 
-import java.io.Serializable;
 import java.util.Objects;
 
 /**
@@ -11,7 +10,7 @@ import java.util.Objects;
  * <code>null</code> references to this class. Any <code>null</code> value is
  * sorted as "less-than" a value that is <b>not</b> <code>null</code>.
  */
-class SzCountsKey implements Comparable<SzCountsKey>, Serializable
+class SzCountsKey implements Comparable<SzCountsKey>
 {
     /**
      * The associated match key.

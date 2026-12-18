@@ -1,13 +1,12 @@
 package com.senzing.datamart.reports.model;
 
-import java.io.Serializable;
 import java.util.Objects;
 
 /**
  * Describes a the number of entities having a specific number of entity
  * relations given by the {@linkplain #getRelationsCount() relations count}.
  */
-public class SzEntityRelationsCount implements Serializable
+public class SzEntityRelationsCount
 {
     /**
      * The number of entity relations that the entities have.
