@@ -718,7 +718,7 @@ class MessageConsumerFactoryTest
 
     /**
      * Runs the given action with the AWS region providers forced into the
-     * unconfigured state that the SQS tests assume.
+     * state these SQS tests assume, in which no region can be resolved.
      *
      * <p>
      * {@code SqsClient.builder().build()} resolves a region eagerly, so these
