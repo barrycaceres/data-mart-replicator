@@ -6,6 +6,38 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 [markdownlint](https://dlaa.me/markdownlint/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.0] - 2026-12-17
+
+### Changed in 2.2.0
+
+- `spotbugs:check` is bound to the `verify` phase rather than `validate`,
+  so it analyses compiled classes. Bound to `validate` it ran before
+  compilation and reported nothing, which is why the findings below had
+  never surfaced. `failThreshold` is set to `High`.
+- **`SzEntitiesPage`, `SzRelationsPage`, `SzReportEntity` and
+  `SzReportRelation` no longer declare `java.io.Serializable`.** They
+  could never be Java-serialized once populated: `SzReportEntity` holds a
+  map keyed by `com.senzing.sdk.SzRecordKey`, which is a Java record in
+  the Senzing SDK that does not implement `Serializable`, and the other
+  three reach it transitively. Serializing a populated instance threw
+  `NotSerializableException`; only an empty one ever succeeded. Nothing in
+  this project uses Java serialization -- these models are serialized as
+  JSON by Jackson -- so use the JSON representation. The remaining 24
+  model classes are unaffected and still declare `Serializable`.
+- Fixed two dead local stores and one redundant null check reported by
+  SpotBugs at `High`: an unused `abortedCount` local shadowing the field
+  in `TaskGroup.checkCompletion()`, and a null check in
+  `SzReportStatistic.Formatter.format()` on a line only reachable when the
+  value is non-null.
+- Added `spotbugs-exclude.xml`, matching the file
+  `senzing-commons-java` and `sz-sdk-java-grpc` already use. It holds one
+  entry: the `rs = close(rs)` idiom in
+  `RefreshEntityHandler.orphanRemovedRecords()`. SpotBugs is right that
+  the store is never read again and wrong that it is pointless -- closing
+  and nulling in one step keeps the variable from naming a closed
+  resource, which a bare `close(rs)` would only do until someone added a
+  line below it.
+
 ## [2.1.0] - 2026-12-09
 
 ### Changed in 2.1.0

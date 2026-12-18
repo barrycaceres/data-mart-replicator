@@ -1,6 +1,5 @@
 package com.senzing.datamart.reports.model;
 
-import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -15,7 +14,7 @@ import static com.fasterxml.jackson.annotation.JsonInclude.Include.NON_EMPTY;
 /**
  * Describes an entity from the data mart.
  */
-public class SzReportEntity implements Serializable
+public class SzReportEntity
 {
     /**
      * The entity ID that uniquely identifies the entity.

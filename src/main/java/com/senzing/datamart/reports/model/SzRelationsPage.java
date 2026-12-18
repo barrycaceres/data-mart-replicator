@@ -1,6 +1,5 @@
 package com.senzing.datamart.reports.model;
 
-import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -13,7 +12,7 @@ import static com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL;
 /**
  * Describes a page of relations from the data mart.
  */
-public class SzRelationsPage implements Serializable
+public class SzRelationsPage
 {
     /**
      * The relation bound value that bounds the included relations.

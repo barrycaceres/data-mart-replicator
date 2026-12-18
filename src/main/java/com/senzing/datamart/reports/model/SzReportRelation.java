@@ -1,6 +1,5 @@
 package com.senzing.datamart.reports.model;
 
-import java.io.Serializable;
 import java.util.Objects;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import static com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL;
@@ -8,7 +7,7 @@ import static com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL;
 /**
  * Describes a relationship between two entities.
  */
-public class SzReportRelation implements Serializable
+public class SzReportRelation
 {
     /**
      * The {@link SzReportEntity} describing the first entity in the relation.
