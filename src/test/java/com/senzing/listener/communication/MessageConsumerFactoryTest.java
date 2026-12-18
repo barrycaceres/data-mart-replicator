@@ -19,6 +19,7 @@ import javax.json.Json;
 import javax.json.JsonObject;
 import javax.json.JsonObjectBuilder;
 import java.io.File;
+import uk.org.webcompere.systemstubs.environment.EnvironmentVariables;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
@@ -373,27 +374,33 @@ class MessageConsumerFactoryTest
     @Test
     @Order(1100)
     void testGenerateSQSConsumerType()
+        throws Exception
     {
-        JsonObjectBuilder builder = Json.createObjectBuilder();
-        builder.add(SQSConsumer.SQS_URL_KEY,
-                    "https://sqs.us-east-1.amazonaws.com/123456789/test-queue");
-        JsonObject config = builder.build();
+        withoutAwsRegion(() -> {
+            JsonObjectBuilder builder = Json.createObjectBuilder();
+            builder.add(
+                SQSConsumer.SQS_URL_KEY,
+                "https://sqs.us-east-1.amazonaws.com/123456789/test-queue");
+            JsonObject config = builder.build();
 
-        // SQS consumer throws on init() due to missing AWS region/credentials
-        MessageConsumerSetupException exception = assertThrows(
-            MessageConsumerSetupException.class,
-            () -> MessageConsumerFactory.generateMessageConsumer(
-                ConsumerType.SQS,
-                config),
-            "Should throw when unable to initialize SQS client");
+            // SQS consumer throws on init() due
+            // to missing AWS region/credentials
+            MessageConsumerSetupException exception = assertThrows(
+                MessageConsumerSetupException.class,
+                () -> MessageConsumerFactory.generateMessageConsumer(
+                    ConsumerType.SQS,
+                    config),
+                "Should throw when unable to initialize SQS client");
 
-        // Verify the exception originates from SQSConsumer
-        assertTrue(stackTraceContainsClass(exception, SQSConsumer.class),
-                   "Exception stack trace should contain SQSConsumer class");
+            // Verify the exception originates from SQSConsumer
+            assertTrue(
+                stackTraceContainsClass(exception, SQSConsumer.class),
+                "Exception stack trace should contain SQSConsumer class");
 
-        // Verify there's a cause (AWS SDK exception)
-        assertNotNull(exception.getCause(),
-                      "Exception should have a cause from AWS SDK");
+            // Verify there's a cause (AWS SDK exception)
+            assertNotNull(exception.getCause(),
+                          "Exception should have a cause from AWS SDK");
+        });
     }
 
     @Test
@@ -415,27 +422,32 @@ class MessageConsumerFactoryTest
     @Test
     @Order(1300)
     void testGenerateSQSConsumerWithAllParameters()
+        throws Exception
     {
-        JsonObjectBuilder builder = Json.createObjectBuilder();
-        builder.add(
-            SQSConsumer.SQS_URL_KEY,
-            "https://sqs.us-west-2.amazonaws.com/987654321/another-queue");
-        builder.add(SQSConsumer.MAXIMUM_RETRIES_KEY, 10);
-        builder.add(SQSConsumer.RETRY_WAIT_TIME_KEY, 1000);
-        builder.add(SQSConsumer.VISIBILITY_TIMEOUT_KEY, 120);
-        JsonObject config = builder.build();
+        withoutAwsRegion(() -> {
+            JsonObjectBuilder builder = Json.createObjectBuilder();
+            builder.add(
+                SQSConsumer.SQS_URL_KEY,
+                "https://sqs.us-west-2.amazonaws.com/987654321/another-queue");
+            builder.add(SQSConsumer.MAXIMUM_RETRIES_KEY, 10);
+            builder.add(SQSConsumer.RETRY_WAIT_TIME_KEY, 1000);
+            builder.add(SQSConsumer.VISIBILITY_TIMEOUT_KEY, 120);
+            JsonObject config = builder.build();
 
-        // SQS consumer throws on init() due to missing AWS region/credentials
-        MessageConsumerSetupException exception = assertThrows(
-            MessageConsumerSetupException.class,
-            () -> MessageConsumerFactory.generateMessageConsumer(
-                ConsumerType.SQS,
-                config),
-            "Should throw when unable to initialize SQS client");
+            // SQS consumer throws on init() due
+            // to missing AWS region/credentials
+            MessageConsumerSetupException exception = assertThrows(
+                MessageConsumerSetupException.class,
+                () -> MessageConsumerFactory.generateMessageConsumer(
+                    ConsumerType.SQS,
+                    config),
+                "Should throw when unable to initialize SQS client");
 
-        // Verify the exception originates from SQSConsumer
-        assertTrue(stackTraceContainsClass(exception, SQSConsumer.class),
-                   "Exception stack trace should contain SQSConsumer class");
+            // Verify the exception originates from SQSConsumer
+            assertTrue(
+                stackTraceContainsClass(exception, SQSConsumer.class),
+                "Exception stack trace should contain SQSConsumer class");
+        });
     }
 
     // ========================================================================
@@ -552,21 +564,27 @@ class MessageConsumerFactoryTest
     @Test
     @Order(2000)
     void testSQSConsumerThrowsWithSQSConsumerInStack()
+        throws Exception
     {
-        JsonObjectBuilder builder = Json.createObjectBuilder();
-        builder.add(SQSConsumer.SQS_URL_KEY,
-                    "https://sqs.us-east-1.amazonaws.com/123456789/test-queue");
-        JsonObject config = builder.build();
+        withoutAwsRegion(() -> {
+            JsonObjectBuilder builder = Json.createObjectBuilder();
+            builder.add(
+                SQSConsumer.SQS_URL_KEY,
+                "https://sqs.us-east-1.amazonaws.com/123456789/test-queue");
+            JsonObject config = builder.build();
 
-        // SQS consumer throws on init() - verify SQSConsumer is in the stack
-        MessageConsumerSetupException exception = assertThrows(
-            MessageConsumerSetupException.class,
-            () -> MessageConsumerFactory.generateMessageConsumer(
-                ConsumerType.SQS,
-                config));
+            // SQS consumer throws on init() -
+            // verify SQSConsumer is in the stack
+            MessageConsumerSetupException exception = assertThrows(
+                MessageConsumerSetupException.class,
+                () -> MessageConsumerFactory.generateMessageConsumer(
+                    ConsumerType.SQS,
+                    config));
 
-        assertTrue(stackTraceContainsClass(exception, SQSConsumer.class),
-                   "SQS type should have SQSConsumer in exception stack trace");
+            assertTrue(
+                stackTraceContainsClass(exception, SQSConsumer.class),
+                "SQS type should have SQSConsumer in exception stack trace");
+        });
     }
 
     // ========================================================================
@@ -647,51 +665,97 @@ class MessageConsumerFactoryTest
     void testCreateConsumersOfDifferentTypes()
         throws Exception
     {
-        MessageConsumer dbConsumer = null;
-        MessageConsumer mqConsumer = null;
+        withoutAwsRegion(() -> {
+            MessageConsumer dbConsumer = null;
+            MessageConsumer mqConsumer = null;
 
-        try {
-            // Create DATABASE consumer
-            JsonObjectBuilder dbBuilder = Json.createObjectBuilder();
-            dbBuilder.add(SQLConsumer.CONNECTION_PROVIDER_KEY,
-                          sqliteProviderName);
-            dbBuilder.add(SQLConsumer.CLEAN_DATABASE_KEY, true);
-            dbConsumer = MessageConsumerFactory.generateMessageConsumer(
-                ConsumerType.DATABASE, dbBuilder.build());
+            try {
+                // Create DATABASE consumer
+                JsonObjectBuilder dbBuilder = Json.createObjectBuilder();
+                dbBuilder.add(SQLConsumer.CONNECTION_PROVIDER_KEY,
+                              sqliteProviderName);
+                dbBuilder.add(SQLConsumer.CLEAN_DATABASE_KEY, true);
+                dbConsumer = MessageConsumerFactory.generateMessageConsumer(
+                    ConsumerType.DATABASE, dbBuilder.build());
 
-            // Create RABBIT_MQ consumer (lazy
-            // connection, succeeds without server)
-            JsonObjectBuilder mqBuilder = Json.createObjectBuilder();
-            mqBuilder.add(RabbitMQConsumer.MQ_HOST_KEY, "localhost");
-            mqBuilder.add(RabbitMQConsumer.MQ_QUEUE_KEY, "test-queue");
-            mqConsumer = MessageConsumerFactory.generateMessageConsumer(
-                ConsumerType.RABBIT_MQ, mqBuilder.build());
+                // Create RABBIT_MQ consumer (lazy
+                // connection, succeeds without server)
+                JsonObjectBuilder mqBuilder = Json.createObjectBuilder();
+                mqBuilder.add(RabbitMQConsumer.MQ_HOST_KEY, "localhost");
+                mqBuilder.add(RabbitMQConsumer.MQ_QUEUE_KEY, "test-queue");
+                mqConsumer = MessageConsumerFactory.generateMessageConsumer(
+                    ConsumerType.RABBIT_MQ, mqBuilder.build());
 
-            // Verify they are different types
-            assertInstanceOf(SQLConsumer.class, dbConsumer);
-            assertInstanceOf(RabbitMQConsumer.class, mqConsumer);
+                // Verify they are different types
+                assertInstanceOf(SQLConsumer.class, dbConsumer);
+                assertInstanceOf(RabbitMQConsumer.class, mqConsumer);
 
-            // Verify they are different instances
-            assertNotSame(dbConsumer, mqConsumer);
+                // Verify they are different instances
+                assertNotSame(dbConsumer, mqConsumer);
 
-            // Verify SQS throws on init (separate from other consumers)
-            JsonObjectBuilder sqsBuilder = Json.createObjectBuilder();
-            sqsBuilder.add(
-                SQSConsumer.SQS_URL_KEY,
-                "https://sqs.us-east-1.amazonaws.com/123456789/test-queue");
+                // Verify SQS throws on init (separate from other consumers)
+                JsonObjectBuilder sqsBuilder = Json.createObjectBuilder();
+                sqsBuilder.add(
+                    SQSConsumer.SQS_URL_KEY,
+                    "https://sqs.us-east-1.amazonaws.com/123456789/test-queue");
 
-            MessageConsumerSetupException sqsException = assertThrows(
-                MessageConsumerSetupException.class,
-                () -> MessageConsumerFactory.generateMessageConsumer(
-                    ConsumerType.SQS,
-                    sqsBuilder.build()),
-                "SQS should throw on init without AWS credentials");
+                MessageConsumerSetupException sqsException = assertThrows(
+                    MessageConsumerSetupException.class,
+                    () -> MessageConsumerFactory.generateMessageConsumer(
+                        ConsumerType.SQS,
+                        sqsBuilder.build()),
+                    "SQS should throw on init without AWS credentials");
 
-            assertTrue(stackTraceContainsClass(sqsException, SQSConsumer.class),
-                       "SQS exception should contain SQSConsumer in stack");
-        } finally {
-            safeDestroy(dbConsumer);
-            safeDestroy(mqConsumer);
-        }
+                assertTrue(
+                    stackTraceContainsClass(sqsException, SQSConsumer.class),
+                    "SQS exception should contain SQSConsumer in stack");
+            } finally {
+                safeDestroy(dbConsumer);
+                safeDestroy(mqConsumer);
+            }
+        });
+    }
+
+    /**
+     * Runs the given action with the AWS region providers forced into the
+     * state these SQS tests assume, in which no region can be resolved.
+     *
+     * <p>
+     * {@code SqsClient.builder().build()} resolves a region eagerly, so these
+     * tests only throw when no region can be found. The last provider in the
+     * default chain queries the EC2 instance metadata service at the link-local
+     * address 169.254.169.254, which Azure also uses -- and GitHub hosted
+     * runners are Azure virtual machines. When something answers, a region
+     * resolves, the client builds, and the assertions fail. Setting
+     * {@code AWS_EC2_METADATA_DISABLED} removes that provider from the chain
+     * so resolution fails on every host.
+     * </p>
+     *
+     * @param action The action to run with no resolvable AWS region.
+     *
+     * @throws Exception If the action fails.
+     */
+    private void withoutAwsRegion(ThrowingRunnable action)
+        throws Exception
+    {
+        new EnvironmentVariables().set("AWS_EC2_METADATA_DISABLED", "true")
+                                  .set("AWS_REGION", null)
+                                  .set("AWS_DEFAULT_REGION", null)
+                                  .execute(action::run);
+    }
+
+    /**
+     * A runnable that is allowed to throw a checked exception.
+     */
+    @FunctionalInterface
+    private interface ThrowingRunnable
+    {
+        /**
+         * Runs the action.
+         *
+         * @throws Exception If the action fails.
+         */
+        void run()
+            throws Exception;
     }
 }
