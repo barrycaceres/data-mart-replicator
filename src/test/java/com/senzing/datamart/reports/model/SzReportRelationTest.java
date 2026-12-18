@@ -180,13 +180,6 @@ class SzReportRelationTest
         assertDoesNotThrow(() -> relation.toString());
     }
 
-    @Test
-    void testSerializable()
-    {
-        SzReportRelation relation = new SzReportRelation();
-        assertTrue(relation instanceof java.io.Serializable);
-    }
-
     private SzReportRelation createTestRelation()
     {
         SzReportRelation relation = new SzReportRelation();

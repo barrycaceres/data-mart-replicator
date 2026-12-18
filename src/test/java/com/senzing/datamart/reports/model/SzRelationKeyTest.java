@@ -421,18 +421,6 @@ class SzRelationKeyTest
     }
 
     // ========================================================================
-    // Serializable test
-    // ========================================================================
-
-    @Test
-    void testSerializable()
-    {
-        SzRelationKey key = new SzRelationKey(100L, 200L);
-        assertTrue(key instanceof java.io.Serializable,
-                   "SzRelationKey should be Serializable");
-    }
-
-    // ========================================================================
     // parse(String) tests
     // ========================================================================
 

@@ -224,13 +224,6 @@ class SzLoadedStatsTest
         assertDoesNotThrow(() -> stats.toString());
     }
 
-    @Test
-    void testSerializable()
-    {
-        SzLoadedStats stats = new SzLoadedStats();
-        assertTrue(stats instanceof java.io.Serializable);
-    }
-
     private SzLoadedStats createTestLoadedStats()
     {
         SzLoadedStats stats = new SzLoadedStats();

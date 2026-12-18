@@ -233,11 +233,4 @@ class SzEntityRelationsBreakdownTest
 
         assertNotNull(result);
     }
-
-    @Test
-    void testSerializable()
-    {
-        SzEntityRelationsBreakdown breakdown = new SzEntityRelationsBreakdown();
-        assertTrue(breakdown instanceof java.io.Serializable);
-    }
 }

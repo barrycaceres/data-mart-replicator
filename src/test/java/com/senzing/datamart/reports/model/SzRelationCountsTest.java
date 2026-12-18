@@ -207,11 +207,4 @@ class SzRelationCountsTest
 
         assertDoesNotThrow(() -> counts.toString());
     }
-
-    @Test
-    void testSerializable()
-    {
-        SzRelationCounts counts = new SzRelationCounts("NAME+DOB", "MFF");
-        assertTrue(counts instanceof java.io.Serializable);
-    }
 }

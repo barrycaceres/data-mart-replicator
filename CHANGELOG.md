@@ -36,8 +36,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `senzing-commons-java`, `sz-sdk-java-auto`, `sz-sdk-java-grpc` and the
   Senzing SDK itself declare no `Serializable` classes between them.
 
+  The 21 `testSerializable` methods that asserted the marker are removed
+  with it. None of them ever serialized anything -- each asserted only
+  `instanceof java.io.Serializable`, so they tested the declaration
+  rather than the capability. `SzReportEntityTest` is the clearest case:
+  it built an empty entity, asserted the marker, and passed, while
+  serializing a populated one would have thrown.
+
   Exception classes are unaffected -- they inherit `Serializable` from
   `Throwable` and keep their `serialVersionUID`.
+  `ReportsServiceExceptionTest.testSerializableCompatibility()` is
+  retained, because what it asserts is still true.
 
 - Fixed two dead local stores and one redundant null check reported by
   SpotBugs at `High`: an unused `abortedCount` local shadowing the field

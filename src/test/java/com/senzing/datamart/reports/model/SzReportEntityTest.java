@@ -283,11 +283,4 @@ class SzReportEntityTest
 
         assertDoesNotThrow(() -> entity.toString());
     }
-
-    @Test
-    void testSerializable()
-    {
-        SzReportEntity entity = new SzReportEntity(100L);
-        assertTrue(entity instanceof java.io.Serializable);
-    }
 }

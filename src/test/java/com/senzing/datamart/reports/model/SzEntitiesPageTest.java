@@ -342,13 +342,6 @@ class SzEntitiesPageTest
         assertDoesNotThrow(() -> page.toString());
     }
 
-    @Test
-    void testSerializable()
-    {
-        SzEntitiesPage page = new SzEntitiesPage();
-        assertTrue(page instanceof java.io.Serializable);
-    }
-
     private SzEntitiesPage createTestPage()
     {
         SzEntitiesPage page = new SzEntitiesPage();

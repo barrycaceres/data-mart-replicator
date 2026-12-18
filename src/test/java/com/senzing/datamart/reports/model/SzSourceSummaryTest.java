@@ -205,13 +205,6 @@ class SzSourceSummaryTest
     }
 
     @Test
-    void testSerializable()
-    {
-        SzSourceSummary summary = new SzSourceSummary();
-        assertTrue(summary instanceof java.io.Serializable);
-    }
-
-    @Test
     void testEqualsWithSameReference()
     {
         SzSourceSummary summary = createTestSourceSummary();

@@ -326,12 +326,4 @@ class SzReportKeyTest
 
         assertEquals(original, parsed);
     }
-
-    @Test
-    void testSerializable()
-    {
-        SzReportKey key = new SzReportKey(SzReportCode.DATA_SOURCE_SUMMARY,
-                                          "ENTITY_COUNT", "DS1", "DS2");
-        assertTrue(key instanceof java.io.Serializable);
-    }
 }

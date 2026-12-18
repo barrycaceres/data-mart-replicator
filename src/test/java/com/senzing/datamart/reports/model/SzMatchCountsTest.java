@@ -178,11 +178,4 @@ class SzMatchCountsTest
 
         assertDoesNotThrow(() -> counts.toString());
     }
-
-    @Test
-    void testSerializable()
-    {
-        SzMatchCounts counts = new SzMatchCounts("NAME+DOB", "MFF");
-        assertTrue(counts instanceof java.io.Serializable);
-    }
 }
