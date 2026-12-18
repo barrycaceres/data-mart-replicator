@@ -48,6 +48,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `ReportsServiceExceptionTest.testSerializableCompatibility()` is
   retained, because what it asserts is still true.
 
+- Dependency and action updates, rolled up from the pending Dependabot
+  pull requests rather than merged separately:
+
+  | Dependency                                            | From     | To       |
+  | ----------------------------------------------------- | -------- | -------- |
+  | `com.linecorp.armeria:armeria-bom`                    | 1.42.0   | 1.43.1   |
+  | `com.fasterxml.jackson:jackson-bom`                   | 2.22.4   | 2.23.0   |
+  | `org.xerial:sqlite-jdbc`                              | 3.53.4.0 | 3.54.1.0 |
+  | `io.zonky.test.postgres:embedded-postgres-binaries-*` | 14.24.0  | 14.25.0  |
+  | `actions/setup-java`                                  | v6.1.0   | v6.3.0   |
+  | `actions/create-github-app-token`                     | v3.3.0   | v3.4.0   |
+  | `actions/dependency-review-action`                    | v5.0.0   | v5.0.1   |
+
+  Dependabot had raised the embedded-postgres bump for the `linux-arm64v8`
+  binaries only. The `darwin-arm64v8` binaries are bumped to match, since
+  14.25.0 is published for both and leaving them apart would have run the
+  embedded-postgres tests against different server versions per platform.
+
 - Fixed two dead local stores and one redundant null check reported by
   SpotBugs at `High`: an unused `abortedCount` local shadowing the field
   in `TaskGroup.checkCompletion()`, and a null check in
