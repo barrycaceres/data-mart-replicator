@@ -6,6 +6,80 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 [markdownlint](https://dlaa.me/markdownlint/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.0] - 2026-12-17
+
+### Changed in 2.2.0
+
+- `spotbugs:check` is bound to the `verify` phase rather than `validate`,
+  so it analyses compiled classes. Bound to `validate` it ran before
+  compilation and reported nothing, which is why the findings below had
+  never surfaced. `failThreshold` is set to `High`.
+- **No class declares `java.io.Serializable` any more.** All 28 that did
+  have had it removed.
+
+  Four of them could never have honoured it. `SzReportEntity` holds a map
+  keyed by `com.senzing.sdk.SzRecordKey`, a Java record in the Senzing SDK
+  that does not implement `Serializable`, and `SzEntitiesPage`,
+  `SzRelationsPage` and `SzReportRelation` reach it transitively.
+  Serializing a populated instance of any of them threw
+  `NotSerializableException`; only an empty one ever succeeded.
+
+  The other 24 were serializable in principle, but nothing ever used it.
+  This project performs no Java serialization at all -- there is no
+  `ObjectInputStream` or `ObjectOutputStream` anywhere, and the only
+  `readObject`/`writeObject` calls are `javax.json`. These models are
+  serialized as JSON by Jackson, which does not require
+  `java.io.Serializable`. Use the JSON representation.
+
+  Removing it everywhere rather than only where it was broken keeps the
+  package consistent and matches the rest of the codebase:
+  `senzing-commons-java`, `sz-sdk-java-auto`, `sz-sdk-java-grpc` and the
+  Senzing SDK itself declare no `Serializable` classes between them.
+
+  The 21 `testSerializable` methods that asserted the marker are removed
+  with it. None of them ever serialized anything -- each asserted only
+  `instanceof java.io.Serializable`, so they tested the declaration
+  rather than the capability. `SzReportEntityTest` is the clearest case:
+  it built an empty entity, asserted the marker, and passed, while
+  serializing a populated one would have thrown.
+
+  Exception classes are unaffected -- they inherit `Serializable` from
+  `Throwable` and keep their `serialVersionUID`.
+  `ReportsServiceExceptionTest.testSerializableCompatibility()` is
+  retained, because what it asserts is still true.
+
+- Dependency and action updates, rolled up from the pending Dependabot
+  pull requests rather than merged separately:
+
+  | Dependency                                            | From     | To       |
+  | ----------------------------------------------------- | -------- | -------- |
+  | `com.linecorp.armeria:armeria-bom`                    | 1.42.0   | 1.43.1   |
+  | `com.fasterxml.jackson:jackson-bom`                   | 2.22.4   | 2.23.0   |
+  | `org.xerial:sqlite-jdbc`                              | 3.53.4.0 | 3.54.1.0 |
+  | `io.zonky.test.postgres:embedded-postgres-binaries-*` | 14.24.0  | 14.25.0  |
+  | `actions/setup-java`                                  | v6.1.0   | v6.3.0   |
+  | `actions/create-github-app-token`                     | v3.3.0   | v3.4.0   |
+  | `actions/dependency-review-action`                    | v5.0.0   | v5.0.1   |
+
+  Dependabot had raised the embedded-postgres bump for the `linux-arm64v8`
+  binaries only. The `darwin-arm64v8` binaries are bumped to match, since
+  14.25.0 is published for both and leaving them apart would have run the
+  embedded-postgres tests against different server versions per platform.
+
+- Fixed two dead local stores and one redundant null check reported by
+  SpotBugs at `High`: an unused `abortedCount` local shadowing the field
+  in `TaskGroup.checkCompletion()`, and a null check in
+  `SzReportStatistic.Formatter.format()` on a line only reachable when the
+  value is non-null.
+- Added `spotbugs-exclude.xml`, matching the file
+  `senzing-commons-java` and `sz-sdk-java-grpc` already use. It holds one
+  entry: the `rs = close(rs)` idiom in
+  `RefreshEntityHandler.orphanRemovedRecords()`. SpotBugs is right that
+  the store is never read again and wrong that it is pointless -- closing
+  and nulling in one step keeps the variable from naming a closed
+  resource, which a bare `close(rs)` would only do until someone added a
+  line below it.
+
 ## [2.1.0] - 2026-12-09
 
 ### Changed in 2.1.0

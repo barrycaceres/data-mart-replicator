@@ -126,13 +126,6 @@ class SzEntityRelationsCountTest
     }
 
     @Test
-    void testSerializable()
-    {
-        SzEntityRelationsCount count = new SzEntityRelationsCount();
-        assertTrue(count instanceof java.io.Serializable);
-    }
-
-    @Test
     void testSetRelationsCountWithZeroIsValid()
     {
         SzEntityRelationsCount count = new SzEntityRelationsCount();

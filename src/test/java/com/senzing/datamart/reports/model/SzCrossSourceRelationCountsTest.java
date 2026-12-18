@@ -279,13 +279,6 @@ class SzCrossSourceRelationCountsTest
         assertDoesNotThrow(() -> counts.toString());
     }
 
-    @Test
-    void testSerializable()
-    {
-        SzCrossSourceRelationCounts counts = new SzCrossSourceRelationCounts();
-        assertTrue(counts instanceof java.io.Serializable);
-    }
-
     private SzRelationCounts createTestRelationCounts(String  matchKey,
                                                       String  principle)
     {

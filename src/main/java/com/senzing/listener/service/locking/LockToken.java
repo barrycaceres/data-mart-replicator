@@ -1,6 +1,5 @@
 package com.senzing.listener.service.locking;
 
-import java.io.Serializable;
 import java.net.InetAddress;
 import java.net.NetworkInterface;
 import java.net.SocketException;
@@ -13,7 +12,7 @@ import java.util.*;
 /**
  * Identifies a lock that has been obtained.
  */
-public final class LockToken implements Serializable
+public final class LockToken
 {
     /**
      * The pattern for parsing the date values returned from the native API.

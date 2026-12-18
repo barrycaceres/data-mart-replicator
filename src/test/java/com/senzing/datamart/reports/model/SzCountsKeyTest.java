@@ -147,13 +147,6 @@ class SzCountsKeyTest
         assertDoesNotThrow(() -> key.toString());
     }
 
-    @Test
-    void testSerializable()
-    {
-        SzCountsKey key = new SzCountsKey("NAME+DOB", "MFF");
-        assertTrue(key instanceof java.io.Serializable);
-    }
-
     // ========================================================================
     // equals(null) test - direct call to exercise line 67-68
     // ========================================================================

@@ -319,13 +319,6 @@ class SzRelationsPageTest
         assertDoesNotThrow(() -> page.toString());
     }
 
-    @Test
-    void testSerializable()
-    {
-        SzRelationsPage page = new SzRelationsPage();
-        assertTrue(page instanceof java.io.Serializable);
-    }
-
     private SzReportRelation createTestRelation(long entityId, long relatedId)
     {
         SzReportRelation relation = new SzReportRelation();

@@ -153,13 +153,6 @@ class SzSummaryStatsTest
     }
 
     @Test
-    void testSerializable()
-    {
-        SzSummaryStats stats = new SzSummaryStats();
-        assertTrue(stats instanceof java.io.Serializable);
-    }
-
-    @Test
     void testEqualsWithSameReference()
     {
         SzSummaryStats stats = createTestSummaryStats();

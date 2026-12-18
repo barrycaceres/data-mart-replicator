@@ -1,6 +1,5 @@
 package com.senzing.datamart.reports.model;
 
-import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -11,7 +10,7 @@ import java.util.TreeMap;
 /**
  * Describes a count statistics for the repository.
  */
-public class SzLoadedStats implements Serializable
+public class SzLoadedStats
 {
     /**
      * The total number of records loaded in the entity repository.

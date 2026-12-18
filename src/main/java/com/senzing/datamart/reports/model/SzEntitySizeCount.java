@@ -1,13 +1,12 @@
 package com.senzing.datamart.reports.model;
 
-import java.io.Serializable;
 import java.util.Objects;
 
 /**
  * Describes a the number of entities having a specific entity size given by the
  * {@linkplain #getEntitySize() record count}.
  */
-public class SzEntitySizeCount implements Serializable
+public class SzEntitySizeCount
 {
     /**
      * The entity size described by the number of records in the entities.

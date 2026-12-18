@@ -196,11 +196,4 @@ class SzReportRecordTest
 
         assertDoesNotThrow(() -> record.toString());
     }
-
-    @Test
-    void testSerializable()
-    {
-        SzReportRecord record = new SzReportRecord("CUSTOMERS", "REC-001");
-        assertTrue(record instanceof java.io.Serializable);
-    }
 }

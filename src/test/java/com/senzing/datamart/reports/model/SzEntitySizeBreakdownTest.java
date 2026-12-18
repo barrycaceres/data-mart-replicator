@@ -223,11 +223,4 @@ class SzEntitySizeBreakdownTest
 
         assertNotNull(result);
     }
-
-    @Test
-    void testSerializable()
-    {
-        SzEntitySizeBreakdown breakdown = new SzEntitySizeBreakdown();
-        assertTrue(breakdown instanceof java.io.Serializable);
-    }
 }

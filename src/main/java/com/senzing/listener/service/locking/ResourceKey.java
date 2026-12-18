@@ -1,6 +1,5 @@
 package com.senzing.listener.service.locking;
 
-import java.io.Serializable;
 import java.io.UnsupportedEncodingException;
 import java.net.URLDecoder;
 import java.net.URLEncoder;
@@ -14,7 +13,7 @@ import static com.senzing.io.IOUtilities.UTF_8;
  * Provides a key for identifying a resource that can be locked via the
  * {@link LockingService}.
  */
-public final class ResourceKey implements Serializable, Comparable<ResourceKey>
+public final class ResourceKey implements Comparable<ResourceKey>
 {
     /**
      * The resource type.

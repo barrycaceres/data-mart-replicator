@@ -1,12 +1,11 @@
 package com.senzing.listener.communication.sql;
 
-import java.io.Serializable;
 
 /**
  * Provides a simple message implementation representing a message that has been
  * stored in a database table and leased for consumption.
  */
-public class LeasedMessage implements Serializable
+public class LeasedMessage
 {
     /**
      * The unique ID identifying the message in the database.

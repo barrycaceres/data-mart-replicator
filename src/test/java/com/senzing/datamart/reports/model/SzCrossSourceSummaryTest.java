@@ -546,13 +546,6 @@ class SzCrossSourceSummaryTest
         assertDoesNotThrow(() -> summary.toString());
     }
 
-    @Test
-    void testSerializable()
-    {
-        SzCrossSourceSummary summary = new SzCrossSourceSummary();
-        assertTrue(summary instanceof java.io.Serializable);
-    }
-
     private SzMatchCounts createTestMatchCounts(String  matchKey,
                                                 String  principle)
     {

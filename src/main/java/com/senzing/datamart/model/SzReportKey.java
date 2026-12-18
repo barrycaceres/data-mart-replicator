@@ -1,6 +1,5 @@
 package com.senzing.datamart.model;
 
-import java.io.Serializable;
 import java.io.UnsupportedEncodingException;
 import java.net.URLDecoder;
 import java.net.URLEncoder;
@@ -10,7 +9,7 @@ import static com.senzing.io.IOUtilities.*;
 /**
  * Describes a report key for updating a statistic.
  */
-public class SzReportKey implements Serializable
+public class SzReportKey
 {
     /**
      * The report code.

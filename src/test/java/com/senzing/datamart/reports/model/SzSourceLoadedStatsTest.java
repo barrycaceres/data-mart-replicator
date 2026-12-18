@@ -174,11 +174,4 @@ class SzSourceLoadedStatsTest
         assertTrue(result.contains("500"));
         assertTrue(result.contains("200"));
     }
-
-    @Test
-    void testSerializable()
-    {
-        SzSourceLoadedStats stats = new SzSourceLoadedStats("CUSTOMERS");
-        assertTrue(stats instanceof java.io.Serializable);
-    }
 }

@@ -126,13 +126,6 @@ class SzEntitySizeCountTest
     }
 
     @Test
-    void testSerializable()
-    {
-        SzEntitySizeCount count = new SzEntitySizeCount();
-        assertTrue(count instanceof java.io.Serializable);
-    }
-
-    @Test
     void testSetEntitySizeWithZero()
     {
         SzEntitySizeCount count = new SzEntitySizeCount();

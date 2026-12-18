@@ -1,6 +1,5 @@
 package com.senzing.datamart.reports.model;
 
-import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -11,7 +10,7 @@ import java.util.TreeMap;
 /**
  * Describes the cross-source relation statistics between two data sources.
  */
-public class SzCrossSourceRelationCounts implements Serializable
+public class SzCrossSourceRelationCounts
 {
     /**
      * The primary data source in the cross comparison.

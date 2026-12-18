@@ -1,6 +1,5 @@
 package com.senzing.datamart.reports.model;
 
-import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashMap;
@@ -12,7 +11,7 @@ import java.util.Objects;
  * Describes the number of entities in the entity repository at each count
  * statistics for the repository.
  */
-public class SzEntityRelationsBreakdown implements Serializable
+public class SzEntityRelationsBreakdown
 {
     /**
      * The {@link Map} of {@link Integer} keys indicating the number of entity

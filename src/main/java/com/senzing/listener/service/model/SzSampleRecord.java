@@ -5,7 +5,6 @@ import javax.json.Json;
 import javax.json.JsonArrayBuilder;
 import javax.json.JsonObject;
 import javax.json.JsonObjectBuilder;
-import java.io.Serializable;
 import java.util.*;
 
 /**
@@ -13,7 +12,7 @@ import java.util.*;
  * array inside an element of the <code>INTERESTING_ENTITIES</code> array of an
  * INFO message.
  */
-public class SzSampleRecord implements Serializable
+public class SzSampleRecord
 {
     /**
      * The JSON property key for serializing and deserializing the {@linkplain

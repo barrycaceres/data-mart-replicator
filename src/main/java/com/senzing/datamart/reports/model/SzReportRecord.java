@@ -1,12 +1,11 @@
 package com.senzing.datamart.reports.model;
 
-import java.io.Serializable;
 import java.util.Objects;
 
 /**
  * Describes a relationship between two entities.
  */
-public class SzReportRecord implements Serializable
+public class SzReportRecord
 {
     /**
      * The data source code identifying the data source from which the record

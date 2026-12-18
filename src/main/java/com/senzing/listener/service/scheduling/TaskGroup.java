@@ -850,7 +850,6 @@ public class TaskGroup implements Quantified
         // check if this the first or last completed
         int taskCount = this.getTaskCount();
         int completedCount = this.getCompletedCount();
-        int abortedCount = this.getAbortedCount();
         if (completedCount == 1 || taskCount == 0) {
             this.firstHandledTimeNanos = System.nanoTime();
         }
