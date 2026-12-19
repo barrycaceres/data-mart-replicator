@@ -1,0 +1,120 @@
+# Backstop only. A release is normally published with the server jar already
+# attached, by the maintainer running `gh release upload` as part of the
+# sequence in RELEASING.md -- that ships the exact jar that was built, tested
+# and deployed. This workflow exists for the case where that did not happen:
+# a release cut from the web UI, or a failed upload. It rebuilds the jar from
+# the tag and attaches it.
+name: attach server jar
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to attach the server jar to"
+        required: true
+        type: string
+
+concurrency:
+  group: ${{ github.workflow }}-${{ inputs.tag || github.event.release.tag_name }}
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+      needed: ${{ steps.check.outputs.needed }}
+    steps:
+      - id: tag
+        env:
+          TAG: ${{ inputs.tag || github.event.release.tag_name }}
+        run: echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - id: check
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          if gh release view "$TAG" --json assets --jq '.assets[].name' \
+               | grep -q -- '-server\.jar$'; then
+            echo "needed=false" >> "$GITHUB_OUTPUT"
+            echo "Server jar already attached to $TAG; nothing to do."
+          else
+            echo "needed=true" >> "$GITHUB_OUTPUT"
+            echo "No server jar on $TAG; building one."
+          fi
+
+  sdk-versions:
+    needs: check
+    if: needs.check.outputs.needed == 'true'
+    runs-on: ubuntu-latest
+    outputs:
+      senzingsdk-versions: ${{ steps.cfg.outputs.senzingsdk-versions }}
+    steps:
+      - id: cfg
+        uses: senzing-factory/build-resources/sdk-versions@v4
+
+  attach:
+    needs: [check, sdk-versions]
+    if: needs.check.outputs.needed == 'true'
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      # Build a release artifact against the production SDK rather than
+      # whichever entry happens to come first in the matrix list.
+      - name: select the production SDK version
+        id: sdk
+        env:
+          VERSIONS: ${{ needs.sdk-versions.outputs.senzingsdk-versions }}
+        run: |
+          version="$(jq -r 'map(select(test("production"))) | first // empty' \
+                       <<<"$VERSIONS")"
+          if [ -z "$version" ]; then
+            version="$(jq -r '.[0]' <<<"$VERSIONS")"
+          fi
+          echo "Using Senzing SDK version: $version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: checkout repository
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ needs.check.outputs.tag }}
+          submodules: recursive
+
+      - uses: actions/setup-java@v6.3.0
+        with:
+          java-version: "17"
+          distribution: temurin
+
+      - name: install Senzing runtime
+        uses: senzing-factory/github-action-install-senzing-sdk@v5
+        with:
+          packages-to-install: "senzingsdk-runtime senzingsdk-setup"
+          senzingsdk-version: ${{ steps.sdk.outputs.version }}
+
+      - name: build the server jar
+        env:
+          SENZING_PATH: "/opt/senzing"
+        run: |
+          java -jar "$SENZING_PATH"/er/sdk/java/sz-sdk.jar -x
+          mvn clean package -DskipTests -B \
+            -Dsenzing.support.dir="/opt/senzing/data" \
+            -Dorg.slf4j.simpleLogger.log.org.apache.maven.cli.transfer.Slf4jMavenTransferListener=warn
+
+      - name: upload the server jar to the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.check.outputs.tag }}
+        run: |
+          test -f target/data-mart-replicator-server.jar
+          gh release upload "$TAG" target/data-mart-replicator-server.jar --clobber

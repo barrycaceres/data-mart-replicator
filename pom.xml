@@ -46,7 +46,7 @@
       <dependency>
         <groupId>io.netty</groupId>
         <artifactId>netty-bom</artifactId>
-        <version>4.2.21.Final</version>
+        <version>4.2.22.Final</version>
         <type>pom</type>
         <scope>import</scope>
       </dependency>
@@ -61,12 +61,12 @@
     <dependency>
         <groupId>com.senzing</groupId>
         <artifactId>sz-sdk-auto</artifactId>
-        <version>1.1.1</version>
+        <version>1.1.2</version>
     </dependency>
     <dependency>
       <groupId>com.senzing</groupId>
       <artifactId>senzing-commons</artifactId>
-      <version>4.0.4</version>
+      <version>4.0.7</version>
     </dependency>
     <dependency>
       <groupId>com.linecorp.armeria</groupId>
@@ -172,10 +172,18 @@
     <dependency>
       <groupId>io.zonky.test</groupId>
       <artifactId>embedded-postgres</artifactId>
-      <version>2.2.2</version>
+      <version>2.2.3</version>
       <scope>test</scope>
     </dependency>
-    <!-- ARM64 binaries for Zonky embedded-postgres (not included as transitive dependencies) -->
+    <!-- ARM64 binaries for Zonky embedded-postgres (not included as transitive
+         dependencies).
+
+         The 14.x line is a DELIBERATE pin, not drift. This project must keep
+         working against older PostgreSQL servers, so the tests run against the
+         oldest version still supported rather than the newest available. Do
+         not "modernize" these to 15.x or later without deciding to drop that
+         support first. The repository's dependabot.yml already ignores all
+         major updates, which is what holds the pin in place. -->
     <dependency>
       <groupId>io.zonky.test.postgres</groupId>
       <artifactId>embedded-postgres-binaries-darwin-arm64v8</artifactId>
@@ -206,7 +214,7 @@
       <plugin>
         <groupId>org.codehaus.mojo</groupId>
         <artifactId>exec-maven-plugin</artifactId>
-        <version>3.6.4</version>
+        <version>3.8.0</version>
         <executions>
           <execution>
             <id>generate-java-wrapper</id>

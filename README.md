@@ -17,7 +17,12 @@ Entity Size Breakdown, and Entity Relation Breakdown).
 
 ## Setup and building
 
-Before using the Data Mart Replicator you will need to build it.
+Before using the Data Mart Replicator you will need to build it, or
+download a prebuilt `data-mart-replicator-server.jar` from the
+[releases page](https://github.com/barrycaceres/data-mart-replicator/releases).
+That jar is attached to each release from 2.2.0 onward; it is not
+published to Maven Central, because it bundles its dependencies and
+would put a second copy of each of them on a consumer's classpath.
 
 ### Dependencies
 
