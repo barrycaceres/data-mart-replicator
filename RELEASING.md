@@ -12,17 +12,19 @@ Run these from a clean checkout of `main` at the commit you intend to ship.
    version (no `-SNAPSHOT`), and `CHANGELOG.md` has a dated section for it.
 
 2. **Warm the GPG agent.** If the agent holds no cached passphrase and the
-   build is not attached to a GUI session, the signing step fails with:
+   build is not attached to a GUI session, signing fails and the build
+   stops at the `maven-gpg-plugin` step, reporting that GPG could not
+   start its passphrase prompt helper.
 
-   ```text
-   gpg: signing failed: No pinentry
-   ```
+   That helper needs a GUI session to launch, so a build detached from the
+   terminal -- backgrounded, or run from a non-interactive shell -- cannot
+   start one. This is not a misconfiguration, and nothing uploads: the
+   build dies at signing, before the publish step.
 
-   The passphrase prompt program needs a GUI session to launch, so a build
-   detached from the terminal cannot start one. This is not a
-   misconfiguration. Sign something small in the foreground first, which
-   caches the passphrase for the agent's cache lifetime (600 seconds by
-   default):
+   Sign something small in the foreground first, which caches the
+   passphrase for the agent's cache lifetime (600 seconds by default). The
+   deploy reaches signing about half a minute in, so there is ample
+   margin:
 
    ```console
    gpg --batch --yes --local-user A3AE1BD9BAAB4DDE \
