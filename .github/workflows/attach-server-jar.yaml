@@ -4,20 +4,20 @@
 # and deployed. This workflow exists for the case where that did not happen:
 # a release cut from the web UI, or a failed upload. It rebuilds the jar from
 # the tag and attaches it.
+#
+# There is deliberately no manual trigger: CKV_GHA_7 requires
+# workflow_dispatch inputs to be empty, and a dispatch with no tag input
+# could not target an older release anyway. To fill one in by hand, run the
+# `gh release upload` from RELEASING.md directly -- that is the primary path
+# in any case.
 name: attach server jar
 
 on:
   release:
     types: [published]
-  workflow_dispatch:
-    inputs:
-      tag:
-        description: "Release tag to attach the server jar to"
-        required: true
-        type: string
 
 concurrency:
-  group: ${{ github.workflow }}-${{ inputs.tag || github.event.release.tag_name }}
+  group: ${{ github.workflow }}-${{ github.event.release.tag_name }}
   cancel-in-progress: false
 
 permissions: {}
@@ -33,7 +33,7 @@ jobs:
     steps:
       - id: tag
         env:
-          TAG: ${{ inputs.tag || github.event.release.tag_name }}
+          TAG: ${{ github.event.release.tag_name }}
         run: echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 
       - id: check
@@ -107,8 +107,7 @@ jobs:
         run: |
           java -jar "$SENZING_PATH"/er/sdk/java/sz-sdk.jar -x
           mvn clean package -DskipTests -B \
-            -Dsenzing.support.dir="/opt/senzing/data" \
-            -Dorg.slf4j.simpleLogger.log.org.apache.maven.cli.transfer.Slf4jMavenTransferListener=warn
+            -Dsenzing.support.dir="/opt/senzing/data"
 
       - name: upload the server jar to the release
         env:
@@ -116,5 +115,6 @@ jobs:
           GH_REPO: ${{ github.repository }}
           TAG: ${{ needs.check.outputs.tag }}
         run: |
-          test -f target/data-mart-replicator-server.jar
-          gh release upload "$TAG" target/data-mart-replicator-server.jar --clobber
+          jar="target/data-mart-replicator-server.jar"
+          test -f "$jar"
+          gh release upload "$TAG" "$jar" --clobber
