@@ -6,18 +6,37 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 [markdownlint](https://dlaa.me/markdownlint/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [2.2.0] - 2026-12-17
+## [2.2.0] - 2026-12-18
 
 ### Changed in 2.2.0
 
+- Dependencies rolled forward as part of moving the four Senzing Java
+  repositories out of `senzing-garage`:
+  - `senzing-commons` 4.0.4 -> 4.0.7
+  - `sz-sdk-auto` 1.1.1 -> 1.1.2
+  - `netty-bom` 4.2.21.Final -> 4.2.22.Final
+  - `embedded-postgres` 2.2.2 -> 2.2.3
+  - `exec-maven-plugin` 3.6.4 -> 3.8.0
+- The `embedded-postgres-binaries-*` pin on the 14.x line is now documented
+  in `pom.xml` as deliberate. This project must keep working against older
+  PostgreSQL servers, so its tests run against the oldest version still
+  supported. Nothing in the pom said so, which invited it being read as
+  drift and "helpfully" relaxed.
+- The shaded server jar is now attached to the GitHub release. It has never
+  been published to Maven Central and still is not -- the shade plugin
+  writes it through `<outputFile>` and no `build-helper:attach-artifact`
+  hook exists -- but until now the only way to get one was to build it. The
+  release sequence is now written down in `RELEASING.md`, and an
+  `attach-server-jar` workflow fills the asset in as a backstop if a release
+  is published without it.
 - `spotbugs:check` is bound to the `verify` phase rather than `validate`,
-  so it analyses compiled classes. Bound to `validate` it ran before
+  so it analyzes compiled classes. Bound to `validate` it ran before
   compilation and reported nothing, which is why the findings below had
   never surfaced. `failThreshold` is set to `High`.
 - **No class declares `java.io.Serializable` any more.** All 28 that did
   have had it removed.
 
-  Four of them could never have honoured it. `SzReportEntity` holds a map
+  Four of them could never have honored it. `SzReportEntity` holds a map
   keyed by `com.senzing.sdk.SzRecordKey`, a Java record in the Senzing SDK
   that does not implement `Serializable`, and `SzEntitiesPage`,
   `SzRelationsPage` and `SzReportRelation` reach it transitively.
