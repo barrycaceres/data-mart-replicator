@@ -49,32 +49,45 @@ published` line.
    git push origin X.Y.Z
    ```
 
-5. **Create the GitHub release.** The body is one line pointing at the
-   changelog; the detail belongs in `CHANGELOG.md`, not here. The anchor
-   derives from the changelog heading, so `## [2.2.0] - 2026-12-18` becomes
-   `#220---2026-12-18`.
+5. **Create the GitHub release as a draft, with the server jar attached.**
+   The body is one line pointing at the changelog; the detail belongs in
+   `CHANGELOG.md`, not here. The anchor derives from the changelog heading,
+   so `## [1.2.3] - 2026-12-18` becomes `#123---2026-12-18`.
+
+   Step 3 already built the jar into `target/`.
 
    ```console
-   gh release create X.Y.Z --title X.Y.Z \
-     --notes "See [CHANGELOG.md](https://github.com/barrycaceres/data-mart-replicator/blob/main/CHANGELOG.md#ANCHOR)"
+   gh release create X.Y.Z --draft --title X.Y.Z \
+     --notes "See [CHANGELOG.md](https://github.com/barrycaceres/data-mart-replicator/blob/main/CHANGELOG.md#ANCHOR)" \
+     target/data-mart-replicator-server.jar
    ```
 
-6. **Attach the server jar.** Step 3 already built it into `target/`.
+6. **Publish the draft.**
 
    ```console
-   gh release upload X.Y.Z target/data-mart-replicator-server.jar
+   gh release edit X.Y.Z --draft=false
    ```
 
-   This jar is deliberately **not** published to Maven Central. It bundles
+   **Create the release as a draft and publish it afterwards, rather than
+   publishing it directly and uploading the jar as a second step.** The
+   `release: published` event fires the moment a release is published. If
+   the jar is still uploading at that point, the `attach-server-jar`
+   workflow sees a release with no `*-server.jar` asset, concludes one is
+   missing, and spends several minutes rebuilding it -- then overwrites the
+   jar that was just deployed with a freshly built one. Drafting first
+   closes that window: the asset is attached before the event fires, so the
+   backstop correctly does nothing. This is not hypothetical; it happened
+   on the 2.2.0 release of `data-mart-replicator`.
+
+   The jar is deliberately **not** published to Maven Central. It bundles
    its dependencies, so as a Maven dependency it would drop a second copy of
    every bundled library onto a consumer's classpath. The GitHub release is
    the right place for it: people run it, they do not depend on it.
 
-   If this step is skipped, the `attach-server-jar` workflow notices a
-   published release with no `*-server.jar` asset and builds and uploads one.
-   That backstop is there for the case where a release is cut from the web
-   UI or the upload fails; it is not the intended path, because it rebuilds
-   the jar rather than shipping the one that was just tested and deployed.
+   The `attach-server-jar` workflow remains a backstop for a release cut
+   from the web UI, or an upload that failed. It is not the intended path,
+   because it rebuilds the jar rather than shipping the one that was built,
+   tested and deployed.
 
 ## Maven Central publishing limits
 
