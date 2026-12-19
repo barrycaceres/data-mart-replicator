@@ -17,7 +17,8 @@ Run these from a clean checkout of `main` at the commit you intend to ship.
    start its passphrase prompt helper.
 
    That helper needs a GUI session to launch, so a build detached from the
-   terminal -- backgrounded, or run from a non-interactive shell -- cannot
+   terminal -- run in the background, or from a non-interactive
+   shell -- cannot
    start one. This is not a misconfiguration, and nothing uploads: the
    build dies at signing, before the publish step.
 
