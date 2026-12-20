@@ -6,6 +6,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 [markdownlint](https://dlaa.me/markdownlint/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed in Unreleased
+
+- `AbstractMessageConsumer.getMessageCount()` threw a
+  `NullPointerException` instead of returning `null` when nothing was
+  pending and the queue count could not be determined. Its conditional mixed
+  `Long` and `long`, so Java unboxed the `null` queue count. On Windows a
+  busy SQLite database (`SQLITE_BUSY`) made `SQLConsumer` report an unknown
+  count, so `SzReplicator.waitUntilIdle()` failed intermittently there.
+  `waitUntilIdle()` now treats an unknown count as not idle and keeps
+  polling.
+
 ## [2.2.0] - 2026-12-18
 
 ### Changed in 2.2.0

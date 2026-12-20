@@ -582,8 +582,11 @@ public abstract class AbstractMessageConsumer<M> implements MessageConsumer
     {
         int pending = this.getPendingMessageCount();
         Long queued = this.getQueueMessageCount();
-        return (pending == 0)
-            ? queued : (pending + ((queued == null) ? 0 : queued));
+
+        // return the queue count as-is (possibly null) if nothing is pending;
+        // a single conditional expression mixing Long and long would unbox it
+        if (pending == 0) return queued;
+        return (queued == null) ? pending : (pending + queued);
     }
 
     /**
