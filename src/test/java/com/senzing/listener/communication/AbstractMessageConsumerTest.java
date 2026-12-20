@@ -24,6 +24,7 @@ import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import uk.org.webcompere.systemstubs.stream.SystemErr;
 import java.util.concurrent.CountDownLatch;
@@ -2072,6 +2073,58 @@ public class AbstractMessageConsumerTest
                 exception.getMessage().contains("NOT currently destroying"),
                 "Exception should mention not destroying");
         }
+    }
+
+    /**
+     * Tests that getMessageCount() returns <code>null</code>, rather than
+     * throwing a {@link NullPointerException}, when nothing is pending and the
+     * default getQueueMessageCount() cannot determine the queue count.
+     */
+    @Test
+    public void testGetMessageCountDefaultQueueCount()
+        throws Exception
+    {
+        SimpleTestConsumer consumer = new SimpleTestConsumer();
+        consumer.init(Json.createObjectBuilder().build());
+        try {
+            assertNull(consumer.getMessageCount(),
+                       "Message count should be null when it is unknown");
+        } finally {
+            consumer.destroy();
+        }
+    }
+
+    /**
+     * Tests getMessageCount() for each combination of a zero or non-zero
+     * pending count and a known or unknown (<code>null</code>) queue count.
+     *
+     * @param pending The pending message count.
+     * @param queued The queue message count, or <code>null</code>.
+     * @param expected The expected message count, or <code>null</code>.
+     */
+    @ParameterizedTest
+    @CsvSource(value = { "0, null, null", "0, 5, 5", "3, null, 3", "3, 5, 8" },
+               nullValues = "null")
+    public void testGetMessageCount(int pending, Long queued, Long expected)
+    {
+        SimpleTestConsumer consumer = new SimpleTestConsumer() {
+            @Override
+            protected synchronized int getPendingMessageCount()
+            {
+                return pending;
+            }
+
+            @Override
+            protected Long getQueueMessageCount()
+            {
+                return queued;
+            }
+        };
+        assertEquals(
+            expected,
+            consumer.getMessageCount(),
+            "Unexpected message count for pending=" + pending
+            + ", queued=" + queued);
     }
 
     // ========================================================================

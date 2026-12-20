@@ -129,7 +129,7 @@ Critical topics documented in project FAQs:
 
 The Senzing Data Mart Replicator is a multi-threaded Java application that consumes Senzing INFO messages from message queues (Amazon SQS, RabbitMQ, or SQL-based), retrieves entity data via the Senzing SDK, and replicates statistics to a data mart database (PostgreSQL or SQLite).
 
-**Main Entry Point:** `com.senzing.datamart.SzReplicator` (src/main/java/com/senzing/datamart/SzReplicator.java:119)
+**Main Entry Point:** `com.senzing.datamart.SzReplicator.main(String[])`
 
 ## Build and Test Commands
 
@@ -143,7 +143,9 @@ This compiles the code, runs tests, and creates a shaded JAR with all dependenci
 ```bash
 mvn test
 ```
-Tests run in parallel by default (configured in pom.xml:165-169).
+JUnit parallel execution is enabled in surefire's `configurationParameters`
+(`pom.xml`), but classes and methods default to `same_thread`; see
+"Testing Configuration" below.
 
 ### Running a Single Test
 ```bash
@@ -199,7 +201,7 @@ Consumer selection determined by command-line options in `SzReplicatorOption`.
 
 ### Concurrency Model
 
-From SzReplicator.java:729-732:
+From the `SzReplicator` constructor:
 - Message consumption threads: `coreConcurrency * 2`
 - Task scheduling threads: `coreConcurrency * 2`
 - Database pool size: `coreConcurrency` (max: `poolSize * 3`)
@@ -220,7 +222,8 @@ From SzReplicator.java:729-732:
 **SQL Patterns:**
 - PostgreSQL: `INSERT ... ON CONFLICT DO UPDATE` for upserts
 - Batch operations for efficient bulk updates
-- Distributed locking via `sz_dm_locks` table (RefreshEntityHandler.java:1187)
+- Distributed locking via `sz_dm_locks` table
+  (`RefreshEntityHandler.enrollLockingRows()`)
 
 ### Senzing SDK Integration
 
@@ -237,7 +240,7 @@ From SzReplicator.java:729-732:
 
 ### Task Handlers
 
-**Primary Handler:** `RefreshEntityHandler` (lines 81-204)
+**Primary Handler:** `RefreshEntityHandler` (`handleTask()`)
 - Retrieves entity from Senzing SDK
 - Computes deltas against existing data mart state
 - Updates entity, record, and relationship tables
@@ -346,24 +349,24 @@ shared `testing/system-stubs-and-output-capture` FAQ.
 **Core:**
 - `sz-sdk` 4.4.0+ - Senzing Core SDK (4.4.0 required by `sz-sdk-auto` 1.1.x;
   match key escaping needs 4.3.0+)
-- `sz-sdk-auto` 1.1.1 - Auto-configuration
-- `senzing-commons` 4.0.4 - Shared utilities
+- `sz-sdk-auto` 1.1.2 - Auto-configuration
+- `senzing-commons` 4.0.7 - Shared utilities
 
 **Database:**
 - `postgresql` 42.7.14 - PostgreSQL JDBC driver
-- `sqlite-jdbc` 3.53.4.0 - SQLite JDBC driver
+- `sqlite-jdbc` 3.54.1.0 - SQLite JDBC driver
 
 **Messaging:**
-- `amqp-client` 5.37.0 - RabbitMQ client
-- `sqs` 2.57.8 - AWS SQS SDK
+- `amqp-client` 5.38.0 - RabbitMQ client
+- `sqs` 2.59.5 - AWS SQS SDK
 
 **Serialization:**
-- `jackson-*` 2.22.x - JSON processing
+- `jackson-*` 2.23.x - JSON processing
 
 ## Important Implementation Details
 
 ### Transaction Management
-Always use this pattern (RefreshEntityHandler.java:89-204):
+Always use this pattern (see `RefreshEntityHandler.handleTask()`):
 ```java
 Connection conn = null;
 try {
@@ -379,7 +382,7 @@ try {
 ```
 
 ### Backpressure and Throttling
-`AbstractMessageConsumer` implements backpressure (lines 1015-1030):
+`AbstractMessageConsumer` implements backpressure (`enqueueMessages()`):
 - Pauses consumption when pending queue exceeds maximum
 - Resumes when queue drains below threshold
 - Prevents memory exhaustion under high message load
@@ -395,9 +398,38 @@ Use `LockingService` to prevent concurrent modifications:
 - Transaction rollback on exception
 - Detailed logging with context for debugging
 
+## Repository
+
+- Lives at `barrycaceres/data-mart-replicator`, transferred from
+  `senzing-garage` in December 2026 (old `senzing-garage` URLs redirect).
+  The transfer removed the senzing-garage process workflows (labels,
+  project boards), the Slack notifications and `CODEOWNERS`, and replaced
+  the shared Dependabot auto-merge workflow with a local one.
+- The `.java-coding-standards` submodule still points at
+  `senzing-garage/java-coding-standards`; that repository did not move.
+- The Maven coordinates are unchanged: `com.senzing:data-mart-replicator`.
+- `main` is protected by repository rulesets: changes go through a pull
+  request (no approvals required; squash or rebase merges), commits must
+  be signed, force pushes and deletion are blocked, and 17 status checks
+  must pass, including all 12 `maven-{linux,darwin,windows}` builds.
+- Dependabot pull requests for patch and minor updates merge automatically
+  once their checks pass (`dependabot-approve-and-merge.yaml`); major
+  updates are never auto-merged.
+
+## Releasing
+
+Releases are cut by hand from the maintainer's machine, where the GPG key
+and the Sonatype credentials live. Follow `RELEASING.md`: deploy to Maven
+Central first (`mvn clean deploy -P release`), then push a signed, annotated
+tag, then create the GitHub release **as a draft** with
+`target/data-mart-replicator-server.jar` attached and publish it. The
+release body is a single line linking the version's `CHANGELOG.md` section.
+The shaded server jar is attached to the GitHub release only; it is not
+published to Maven Central.
+
 ## Current Development Status
 
 - Main branch: `main`
-- Upgraded from Senzing SDK 3.x to 4.x
+- Latest release: 2.2.0 (see `CHANGELOG.md`)
 - Minimum Senzing version: 4.4.0 (as of 2.1.0; 2.0.x supported 4.3.0)
 - URI classes renamed from `*Url` to `*Uri` (e.g., `PostgreSqlUrlTest.java` → `PostgreSqlUriTest.java`)

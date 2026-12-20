@@ -1255,10 +1255,12 @@ public class SzReplicator extends Thread
 
             firstPass = false;  // ensure we wait on subsequent passes
 
-            long messageCount = this.messageConsumer.getMessageCount();
+            // a null count means it could not be determined (e.g.: the
+            // database was busy), so treat that as not idle and poll again
+            Long messageCount = this.messageConsumer.getMessageCount();
 
             // check if nothing pending
-            if (messageCount == 0L) {
+            if (messageCount != null && messageCount == 0L) {
                 // check the idle time
                 long nowNanos = System.nanoTime();
                 long messageNanos
